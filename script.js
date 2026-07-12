@@ -134,3 +134,23 @@ ratingSlider.addEventListener("input", () => {
     displayMovies(filteredMovies);
 
 });
+
+
+
+// Mobile Navbar Menu
+
+const menuToggle = document.querySelector(".menu-toggle");
+const navLinks = document.querySelector(".nav-links");
+const contactBtn = document.querySelector(".contact-btn");
+
+
+if (menuToggle) {
+
+    menuToggle.addEventListener("click", () => {
+
+        navLinks.classList.toggle("active");
+        contactBtn.classList.toggle("active");
+
+    });
+
+}
