@@ -3,6 +3,7 @@ const API_KEY = "9a627e6e"
 const searchBtn = document.getElementById("searchBtn");
 const searchInput = document.getElementById("search-input");
 const moviesContainer = document.getElementById("movies");
+const loader = document.getElementById("loader");
 
 
 searchBtn.addEventListener("click", searchMovies);
@@ -19,13 +20,15 @@ async function searchMovies() {
 
     if (!searchTerm) return;
 
-    moviesContainer.innerHTML = "<h2>Loading...</h2>";
+    loader.classList.remove("hidden");
+    moviesContainer.innerHTML = "";
 
     const response = await fetch(
         `https://www.omdbapi.com/?apikey=${API_KEY}&s=${searchTerm}`
     );
 
     const data = await response.json();
+    loader.classList.add("hidden");
 
     if (data.Response === "False") {
         moviesContainer.innerHTML = "<h2>No movies found.</h2>";
