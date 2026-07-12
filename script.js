@@ -1,0 +1,73 @@
+const API_KEY = "9a627e6e"
+
+const searchBtn = document.getElementById("searchBtn");
+const searchInput = document.getElementById("search-input");
+const moviesContainer = document.getElementById("movies");
+
+
+searchBtn.addEventListener("click", searchMovies);
+
+searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+        searchMovies();
+    }
+});
+
+async function searchMovies() {
+
+    const searchTerm = searchInput.value.trim();
+
+    if (!searchTerm) return;
+
+    moviesContainer.innerHTML = "<h2>Loading...</h2>";
+
+    const response = await fetch(
+        `https://www.omdbapi.com/?apikey=${API_KEY}&s=${searchTerm}`
+    );
+
+    const data = await response.json();
+
+    if (data.Response === "False") {
+        moviesContainer.innerHTML = "<h2>No movies found.</h2>";
+        return;
+    }
+
+    displayMovies(data.Search);
+}
+
+function displayMovies(movies) {
+
+    moviesContainer.innerHTML = "";
+
+    movies.forEach(movie => {
+
+        moviesContainer.innerHTML += `
+            <div class="movie-card">
+
+                <img
+                src="${
+                    movie.Poster !== "N/A"
+                    ? movie.Poster
+                    : "https://via.placeholder.com/300x450"
+                }"
+                alt="${movie.Title}">
+
+                <div class="movie-card-info">
+                    <h3>${movie.Title}</h3>
+                    <p>${movie.Year}</p>
+                    <p>${movie.Type}</p>
+                </div>
+
+            </div>
+        `;
+    });
+}
+
+const ratingSlider = document.getElementById("rating");
+const ratingValue = document.getElementById("rating-value");
+
+ratingSlider.addEventListener("input", () => {
+  ratingValue.textContent = ratingSlider.value;
+  displayMovies(currentMovies);
+});
+
