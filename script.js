@@ -1,9 +1,14 @@
-const API_KEY = "9a627e6e"
+const API_KEY = "9a627e6e";
 
 const searchBtn = document.getElementById("searchBtn");
 const searchInput = document.getElementById("search-input");
 const moviesContainer = document.getElementById("movies");
 const loader = document.getElementById("loader");
+
+const ratingSlider = document.getElementById("rating");
+const ratingValue = document.getElementById("rating-value");
+
+let currentMovies = [];
 
 
 searchBtn.addEventListener("click", searchMovies);
@@ -13,6 +18,7 @@ searchInput.addEventListener("keypress", (e) => {
         searchMovies();
     }
 });
+
 
 async function searchMovies() {
 
@@ -28,23 +34,60 @@ async function searchMovies() {
     );
 
     const data = await response.json();
+
     loader.classList.add("hidden");
+
 
     if (data.Response === "False") {
         moviesContainer.innerHTML = "<h2>No movies found.</h2>";
         return;
     }
 
-    displayMovies(data.Search);
+
+    currentMovies = await getMovieRatings(data.Search);
+
+    displayMovies(currentMovies);
 }
+
+
+
+async function getMovieRatings(movies) {
+
+    const moviesWithRatings = await Promise.all(
+
+        movies.map(async (movie) => {
+
+            const response = await fetch(
+                `https://www.omdbapi.com/?apikey=${API_KEY}&i=${movie.imdbID}`
+            );
+
+            const details = await response.json();
+
+
+            return {
+                ...movie,
+                rating: details.imdbRating
+            };
+
+        })
+
+    );
+
+
+    return moviesWithRatings;
+}
+
+
 
 function displayMovies(movies) {
 
     moviesContainer.innerHTML = "";
 
+
     movies.forEach(movie => {
 
         moviesContainer.innerHTML += `
+
             <div class="movie-card">
 
                 <img
@@ -55,22 +98,39 @@ function displayMovies(movies) {
                 }"
                 alt="${movie.Title}">
 
+
                 <div class="movie-card-info">
+
                     <h3>${movie.Title}</h3>
+
                     <p>${movie.Year}</p>
+
                     <p>${movie.Type}</p>
+
+                    <p>⭐ Rating: ${movie.rating}</p>
+
                 </div>
 
             </div>
+
         `;
     });
 }
 
-const ratingSlider = document.getElementById("rating");
-const ratingValue = document.getElementById("rating-value");
+
 
 ratingSlider.addEventListener("input", () => {
-  ratingValue.textContent = ratingSlider.value;
-  displayMovies(currentMovies);
-});
 
+    ratingValue.textContent = ratingSlider.value;
+
+
+    const filteredMovies = currentMovies.filter(movie => {
+
+        return Number(movie.rating) >= Number(ratingSlider.value);
+
+    });
+
+
+    displayMovies(filteredMovies);
+
+});
